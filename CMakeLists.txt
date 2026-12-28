@@ -43,11 +43,15 @@ endif()
   option(NOWIDE_INSTALL "Install library" "${def_INSTALL}")
 option(NOWIDE_WERROR "Treat warnings as errors" "${def_WERROR}")
 
+if(MSVC)
+  set(CMAKE_REQUIRED_FLAGS "/WX")
+elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  set(CMAKE_REQUIRED_FLAGS "-Werror")
+endif()
 
-file(READ ${CMAKE_CURRENT_SOURCE_DIR}/config/check_lfs_support.cpp lfsSource)
-check_cxx_source_compiles("${lfsSource}" NOWIDE_HAS_LFS)
-file(READ ${CMAKE_CURRENT_SOURCE_DIR}/config/check_attribute_init_priority.cpp attributeInitPrioritySource)
-check_cxx_source_compiles("${attributeInitPrioritySource}" NOWIDE_HAS_INIT_PRIORITY)
+check_cxx_source_compiles("#include <${CMAKE_CURRENT_SOURCE_DIR}/config/check_lfs_support.cpp>" NOWIDE_HAS_LFS)
+check_cxx_source_compiles("#include <${CMAKE_CURRENT_SOURCE_DIR}/config/check_attribute_init_priority.cpp>" NOWIDE_HAS_INIT_PRIORITY)
+unset(CMAKE_REQUIRED_FLAGS)
 
 # Using glob here is ok as it is only for headers
 file(GLOB_RECURSE headers include/*.hpp)
